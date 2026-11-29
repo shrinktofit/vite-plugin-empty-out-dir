@@ -1,6 +1,6 @@
 {
   "name": "vite-plugin-empty-out-dir",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Empty Vite output directories while preserving files matched by globs.",
   "type": "module",
   "repository": {
