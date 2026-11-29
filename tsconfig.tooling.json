@@ -1,0 +1,4 @@
+{
+  "extends": "@shrinktofit/tsconfigs/presets/tooling",
+  "include": ["eslint.config.ts"]
+}

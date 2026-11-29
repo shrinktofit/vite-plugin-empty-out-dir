@@ -1,0 +1,8 @@
+{
+  "extends": "@shrinktofit/tsconfigs/presets/test",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["node"]
+  },
+  "references": [{ "path": "../tsconfig.src.json" }]
+}

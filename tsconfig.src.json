@@ -1,0 +1,7 @@
+{
+  "extends": "@shrinktofit/tsconfigs/presets/production",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["node"]
+  }
+}
