@@ -3,6 +3,10 @@
   "version": "0.0.1",
   "description": "Empty Vite output directories while preserving files matched by globs.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shrinktofit/vite-plugin-empty-out-dir.git"
+  },
   "exports": "./lib/index.js",
   "files": [
     "lib",
