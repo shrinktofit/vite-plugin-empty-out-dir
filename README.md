@@ -42,7 +42,7 @@ The `EmptyOutDirOptions` type is also exported from the package.
 
 ## Presets
 
-The default export exposes readonly glob arrays through `emptyOutDir.presets`. The `tsc` preset preserves `**/*.tsbuildinfo`, `**/*.d.ts`, and `**/*.d.ts.map`, relative to each output directory.
+The default export exposes readonly glob arrays through `emptyOutDir.presets`. The `tsc` preset preserves `**/*.tsbuildinfo` and declarations ending in `.d.ts`, `.d.mts`, or `.d.cts`, along with their `.map` files, relative to each output directory. This also covers Vue SFC outputs such as `button.vue.d.ts` and `button.vue.d.ts.map`.
 
 ```ts
 emptyOutDir({ keeps: emptyOutDir.presets.tsc });

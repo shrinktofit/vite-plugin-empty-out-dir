@@ -79,37 +79,50 @@ afterEach(async () => {
 });
 
 describe('output directory cleanup with keeps', () => {
-  it('keeps declarations, declaration maps, and build info with the tsc preset', async () => {
-    /// @case
-    /// An output directory contains tsc metadata and declarations alongside stale JavaScript.
-    /// @expect
-    /// The built-in preset keeps root and nested tsc files and removes unrelated output.
-    const root = await fixture();
-    await seed(root, {
-      'dist/tsconfig.tsbuildinfo': 'root build info',
-      'dist/cache/tsconfig.src.tsbuildinfo': 'nested build info',
-      'dist/types/index.d.ts': 'export declare const value: number;',
-      'dist/types/index.d.ts.map': 'declaration map',
-      'dist/types/old.js': 'old JavaScript',
-      'dist/types/old.js.map': 'old JavaScript map',
-      'dist/old.js': 'old entry',
-    });
-    await compile(root, { plugins: [emptyOutDir({ keeps: emptyOutDir.presets.tsc })] });
-    expect(await readFile(path.join(root, 'dist/tsconfig.tsbuildinfo'), 'utf8'))
-      .toBe('root build info');
-    expect(await readdir(path.join(root, 'dist/cache'))).toEqual(['tsconfig.src.tsbuildinfo']);
-    expect(await readFile(path.join(root, 'dist/cache/tsconfig.src.tsbuildinfo'), 'utf8'))
-      .toBe('nested build info');
-    expect((await readdir(path.join(root, 'dist/types'))).sort()).toEqual([
-      'index.d.ts',
-      'index.d.ts.map',
-    ]);
-    expect(await readFile(path.join(root, 'dist/types/index.d.ts'), 'utf8'))
-      .toBe('export declare const value: number;');
-    expect(await readFile(path.join(root, 'dist/types/index.d.ts.map'), 'utf8'))
-      .toBe('declaration map');
-    expect(await readdir(path.join(root, 'dist'))).not.toContain('old.js');
-  });
+  it.each([
+    'index.d.ts',
+    'index.d.mts',
+    'index.d.cts',
+    'button.vue.d.ts',
+  ])(
+    'keeps %s, declaration maps, and build info with the tsc preset', async (declaration) => {
+      /// @case
+      /// Output contains build info, TS/ESM/CJS/Vue declarations and maps, and stale JavaScript.
+      /// @expect
+      /// Root and nested declarations, maps, and build info survive; stale output is removed.
+      const root = await fixture();
+      await seed(root, {
+        'dist/tsconfig.tsbuildinfo': 'root build info',
+        'dist/cache/tsconfig.src.tsbuildinfo': 'nested build info',
+        [`dist/${declaration}`]: 'root declaration',
+        [`dist/${declaration}.map`]: 'root declaration map',
+        [`dist/types/${declaration}`]: 'export declare const value: number;',
+        [`dist/types/${declaration}.map`]: 'declaration map',
+        'dist/types/old.js': 'old JavaScript',
+        'dist/types/old.js.map': 'old JavaScript map',
+        'dist/old.js': 'old entry',
+      });
+      await compile(root, { plugins: [emptyOutDir({ keeps: emptyOutDir.presets.tsc })] });
+      expect(await readFile(path.join(root, 'dist/tsconfig.tsbuildinfo'), 'utf8'))
+        .toBe('root build info');
+      expect(await readdir(path.join(root, 'dist/cache'))).toEqual(['tsconfig.src.tsbuildinfo']);
+      expect(await readFile(path.join(root, 'dist/cache/tsconfig.src.tsbuildinfo'), 'utf8'))
+        .toBe('nested build info');
+      expect((await readdir(path.join(root, 'dist/types'))).sort()).toEqual([
+        declaration,
+        `${declaration}.map`,
+      ]);
+      expect(await readFile(path.join(root, `dist/types/${declaration}`), 'utf8'))
+        .toBe('export declare const value: number;');
+      expect(await readFile(path.join(root, `dist/types/${declaration}.map`), 'utf8'))
+        .toBe('declaration map');
+      expect(await readFile(path.join(root, `dist/${declaration}`), 'utf8'))
+        .toBe('root declaration');
+      expect(await readFile(path.join(root, `dist/${declaration}.map`), 'utf8'))
+        .toBe('root declaration map');
+      expect(await readdir(path.join(root, 'dist'))).not.toContain('old.js');
+    },
+  );
 
   it('combines the tsc preset with custom keep and exclusion patterns', async () => {
     /// @case
