@@ -161,5 +161,9 @@ emptyOutDir.presets = {
     '**/*.tsbuildinfo',
     '**/*.d.ts',
     '**/*.d.ts.map',
+    '**/*.d.mts',
+    '**/*.d.mts.map',
+    '**/*.d.cts',
+    '**/*.d.cts.map',
   ],
 } as const;
